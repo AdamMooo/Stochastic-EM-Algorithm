@@ -17,6 +17,8 @@ pkgs <- c(
   "knitr"           # tables for the thesis
 )
 
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
 to_install <- setdiff(pkgs, rownames(installed.packages()))
 if (length(to_install)) {
   install.packages(to_install)
