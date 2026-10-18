@@ -24,10 +24,16 @@ Code/
   cure-rate-sem.Rproj
 ```
 
+## Editor
+
+**Use RStudio.** Install from [posit.co/download/rstudio-desktop](https://posit.co/download/rstudio-desktop/), then double-click `cure-rate-sem.Rproj` to open the project with the correct working directory and settings. RStudio's plot pane, environment viewer, and debugger are the right tools for this project.
+
+VS Code is also configured (`.vscode/` folder) if you want AI assistance (Copilot, Claude) on a specific function — open the `Code/` folder in VS Code with the R extension installed. For day-to-day work, stay in RStudio.
+
 ## Reproduction steps
 
-1. Install R from [CRAN](https://cran.r-project.org/).
-2. From this folder, run once:
+1. Install R from [CRAN](https://cran.r-project.org/) and RStudio from [posit.co](https://posit.co/download/rstudio-desktop/).
+2. Open `cure-rate-sem.Rproj` in RStudio. From the R console, run once:
    ```r
    source("install.R")
    ```
