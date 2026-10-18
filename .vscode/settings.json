@@ -1,0 +1,9 @@
+{
+  "r.rterm.windows": "",
+  "r.bracketedPaste": true,
+  "r.sessionWatcher": true,
+  "[r]": {
+    "editor.defaultFormatter": "REditorSupport.r",
+    "editor.formatOnSave": true
+  }
+}
