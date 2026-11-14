@@ -1,15 +1,8 @@
-# Optional packages for validation, plotting, and later SEM diagnostics.
-# The current simulation and likelihood code runs with base R only.
-
-pkgs <- c("flexsurv", "survival", "coda", "numDeriv", "ggplot2")
-
-options(repos = c(CRAN = "https://cloud.r-project.org"))
-
-to_install <- setdiff(pkgs, rownames(installed.packages()))
-if (length(to_install)) {
-  install.packages(to_install)
-} else {
-  message("All optional packages already installed.")
+# Run this after opening cure-rate-sem.Rproj on a new computer.
+# renv restores the exact package versions recorded in renv.lock.
+# Inverse-CDF routines can use stats::uniroot; stats ships with R.
+if (!requireNamespace("renv", quietly = TRUE)) {
+  install.packages("renv", repos = "https://cloud.r-project.org")
 }
 
-message("Optional package setup complete.")
+renv::restore(prompt = FALSE)

@@ -1,0 +1,17 @@
+Package: cureRateSem
+Title: Bernoulli and Poisson Cure Rate Model Research
+Version: 0.1.0
+Authors@R: person("Adam", "Morris", role = c("aut", "cre"))
+Description: Simulation and stochastic EM research tools for Bernoulli and
+    Poisson cure rate models with Generalized Gamma lifetimes.
+License: GPL-3
+Encoding: UTF-8
+Depends:
+    R (>= 4.6.0)
+Imports:
+    coda,
+    flexsurv,
+    ggplot2,
+    numDeriv,
+    stats,
+    survival
