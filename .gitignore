@@ -1,0 +1,22 @@
+# R
+.Rhistory
+.RData
+.Rproj.user/
+.Ruserdata
+
+# renv
+renv/library/
+renv/local/
+renv/cellar/
+renv/lock/
+renv/python/
+renv/staging/
+
+# outputs — commit folder structure but not generated artifacts
+outputs/*.pdf
+outputs/*.png
+!outputs/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
