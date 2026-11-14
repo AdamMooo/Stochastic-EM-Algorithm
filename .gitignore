@@ -4,6 +4,9 @@
 .Rproj.user/
 .Ruserdata
 
+# Markdown notes and documentation
+*.md
+
 # renv
 renv/library/
 renv/local/
