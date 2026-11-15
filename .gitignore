@@ -4,8 +4,9 @@
 .Rproj.user/
 .Ruserdata
 
-# Markdown notes and documentation
+# Markdown notes and documentation (README is tracked)
 *.md
+!README.md
 
 # renv
 renv/library/

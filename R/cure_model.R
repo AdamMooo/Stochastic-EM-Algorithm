@@ -43,7 +43,7 @@ fpop_bern <- function(y, cure_prob, q, sigma, lambda) {
 #' @return Population survival probabilities.
 spop_pois <- function(y, theta, q, sigma, lambda) {
   validate_poisson_rate(theta)
-  sgg(y, q, sigma, lambda)^theta
+  exp(-theta * (1 - sgg(y, q, sigma, lambda)))
 }
 
 #' Population density under the Poisson promotion-time cure model.
@@ -52,7 +52,7 @@ spop_pois <- function(y, theta, q, sigma, lambda) {
 fpop_pois <- function(y, theta, q, sigma, lambda) {
   validate_poisson_rate(theta)
   s0 <- sgg(y, q, sigma, lambda)
-  theta * dgg(y, q, sigma, lambda) * s0^(theta - 1)
+  theta * dgg(y, q, sigma, lambda) * exp(-theta * (1 - s0))
 }
 
 #' Population survival for either supported cure model.
