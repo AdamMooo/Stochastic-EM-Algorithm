@@ -1,4 +1,3 @@
-# Shared helper functions for COM-Poisson cure rate SEM project.
-#
-# Keep anything reused across simulations/ and analysis scripts here.
-# Source with: source(here::here("R", "_functions.R"))
+# Shared helpers for the Bernoulli and Poisson cure-model project.
+# Model-specific code lives in cure_model.R; lifetime utilities live in
+# gen_gamma.R. Source these files from the project root.

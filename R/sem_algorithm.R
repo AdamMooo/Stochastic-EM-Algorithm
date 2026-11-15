@@ -1,62 +1,46 @@
-# sem_algorithm.R
-# ---------------------------------------------------------------------------
-# Stochastic EM (SEM) algorithm for the COM-Poisson cure rate model with
-# generalized gamma lifetimes. Follows Davies, Pal & Siddiqua (2021).
-#
-# SEM replaces the deterministic E-step with a single stochastic draw:
-#   Z_i^(k) ~ P(Z_i | y_i, delta_i, theta^(k))
-# followed by a complete-data MLE update using the imputed Z. The resulting
-# chain {theta^(k)} is an ergodic Markov chain whose stationary distribution
-# concentrates near the MLE. Point estimate:
-#   theta_hat = (1 / (K - B)) * sum_{k = B+1}^K theta^(k)
-# with burn-in B. SEM is attractive here because the EM M-step is already
-# non-trivial, and the stochastic imputation sidesteps numerical issues in
-# the flat (phi, q) directions.
-# ---------------------------------------------------------------------------
+# SEM stochastic E-step for the Bernoulli and Poisson cure models.
+# The SEM M-step is not implemented yet; use this file to test latent draws.
 
 source("R/cure_model.R")
 
-#' Fit the COM-Poisson / GG cure model by Stochastic EM.
-#' @param data data.frame with y, delta columns.
-#' @param init named list of starting values for eta, phi, q, sigma, lambda.
-#' @param n_iter total SEM iterations.
-#' @param burn_in iterations to discard before averaging.
-#' @param seed optional RNG seed for reproducibility.
-#' @return list(params, chain, acceptance_summary).
-sem_cure <- function(data, init,
-                     n_iter = 5000, burn_in = 1000,
-                     seed = NULL, verbose = FALSE) {
-  if (!is.null(seed)) set.seed(seed)
-  theta <- unlist(init)
-  chain <- matrix(NA_real_, nrow = n_iter, ncol = length(theta),
-                  dimnames = list(NULL, names(theta)))
-
-  for (k in seq_len(n_iter)) {
-    # ---- Stochastic E-step: single draw Z_i ~ posterior --------------------
-    Z <- s_step_draw(data, theta)
-
-    # ---- M-step on imputed complete data ----------------------------------
-    theta <- m_step_complete(data, Z, theta)
-    chain[k, ] <- theta
-
-    if (verbose && k %% 500 == 0) message(sprintf("SEM iter %d", k))
+#' Draw latent cure status or competing-cause counts from their posterior.
+#' @param data Data frame with non-negative y and delta (1 = event,
+#'   0 = censored).
+#' @param params Named parameter list for the selected cure model.
+#' @param model Either "bernoulli" or "poisson".
+#' @return Bernoulli: logical vector `cured`; Poisson: non-negative cause counts.
+sem_s_step <- function(data, params, model = c("bernoulli", "poisson")) {
+  model <- match.arg(model)
+  if (!is.data.frame(data) || !all(c("y", "delta") %in% names(data)) ||
+      nrow(data) == 0L || !is.numeric(data$y) ||
+      !is.numeric(data$delta) || anyNA(data$y) ||
+      any(!is.finite(data$y)) || any(data$y < 0) || anyNA(data$delta) ||
+      any(!data$delta %in% c(0, 1))) {
+    stop("data must contain finite non-negative y and binary delta columns.",
+         call. = FALSE)
   }
 
-  post_burn <- chain[(burn_in + 1):n_iter, , drop = FALSE]
-  list(params = colMeans(post_burn),
-       sd     = apply(post_burn, 2, sd),
-       chain  = chain,
-       burn_in = burn_in)
-}
+  if (model == "bernoulli") {
+    cure_probability <- params$cure_prob
+    validate_cure_probability(cure_probability)
+    survival <- spop_bern(data$y, cure_probability, params$q,
+                          params$sigma, params$lambda)
+    if (any(survival[data$delta == 0] == 0)) {
+      stop("A censored observation has zero probability under these parameters.",
+           call. = FALSE)
+    }
+    posterior_cure <- cure_probability / survival
+    posterior_cure[data$delta == 1] <- 0
+    posterior_cure <- pmin(1, pmax(0, posterior_cure))
+    return(list(cured = stats::rbinom(
+      nrow(data), size = 1, prob = posterior_cure
+    ) == 1))
+  }
 
-# --- Stochastic E-step: draw Z_i from P(Z_i | y_i, delta_i, theta) ---------
-s_step_draw <- function(data, theta) {
-  # TODO: implement truncated COM-Poisson sampling conditional on event status.
-  rep(1L, nrow(data))
-}
-
-# --- M-step on complete (y, delta, Z) data ---------------------------------
-m_step_complete <- function(data, Z, theta) {
-  # TODO: closed-form or Newton updates given imputed Z.
-  theta
+  validate_poisson_rate(params$theta)
+  susceptible_survival <- sgg(data$y, params$q, params$sigma, params$lambda)
+  causes <- stats::rpois(nrow(data), lambda = params$theta *
+                           susceptible_survival)
+  causes[data$delta == 1] <- causes[data$delta == 1] + 1L
+  list(causes = causes)
 }
