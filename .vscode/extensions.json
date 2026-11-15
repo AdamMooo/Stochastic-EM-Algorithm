@@ -3,6 +3,10 @@
     "REditorSupport.r",
     "RDebugger.r-debugger",
     "GitHub.copilot",
-    "quarto.quarto"
-  ]
+    "quarto.quarto",
+    "mechatroner.rainbow-csv",
+    "christian-kohler.path-intellisense",
+    "eamodio.gitlens"
+  ],
+  "unwantedRecommendations": []
 }

@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Open R Terminal",
+      "type": "shell",
+      "command": "C:\\Users\\morria72\\AppData\\Local\\Programs\\R\\R-4.6.2\\bin\\x64\\R.exe",
+      "args": ["--no-save", "--no-restore"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true,
+        "echo": false,
+        "clear": false
+      },
+      "problemMatcher": [],
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}

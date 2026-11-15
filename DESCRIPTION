@@ -15,3 +15,7 @@ Imports:
     numDeriv,
     stats,
     survival
+Suggests:
+    languageserver,
+    vscDebugger,
+    httpgd

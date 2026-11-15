@@ -1,5 +1,7 @@
 Version: 1.0
 
+RVersion: 4.6.2
+
 RestoreWorkspace: No
 SaveWorkspace: No
 AlwaysSaveHistory: Default
@@ -14,3 +16,8 @@ LaTeX: pdfLaTeX
 
 AutoAppendNewline: Yes
 StripTrailingWhitespace: Yes
+
+BuildType: Package
+PackageUseDevtools: Yes
+PackageInstallArgs: --no-multiarch --with-keep.source
+PackageRoxygenize: rd,collate,namespace

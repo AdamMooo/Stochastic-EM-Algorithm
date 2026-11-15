@@ -24,3 +24,7 @@ outputs/*.png
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# renv internal
+renv/.last_status_check
