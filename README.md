@@ -37,7 +37,7 @@ analysis/             Analysis scripts (git-ignored)
 
 ## Quick start
 
-Open `cure-rate-sem.Rproj` in RStudio, then from the project root:
+Open the project folder in VS Code (an R terminal opens automatically), then from the project root:
 
 ```r
 source("simulations/run_simulation.R")

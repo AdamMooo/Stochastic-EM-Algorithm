@@ -1,4 +1,4 @@
-# Run this after opening cure-rate-sem.Rproj on a new computer.
+# Run this from the project folder on a new computer: Rscript install.R
 # renv restores the exact package versions recorded in renv.lock.
 # Inverse-CDF routines can use stats::uniroot; stats ships with R.
 if (!requireNamespace("renv", quietly = TRUE)) {
