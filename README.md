@@ -1,116 +1,90 @@
-# Cure Rate SEM
+# Cure Rate Models — STATS 4T06
 
-A Stochastic EM algorithm for the Bernoulli and Poisson cure rate models with
-Generalized Gamma lifetimes, following Davies, Pal & Siddiqua (2021).
+Undergraduate honours thesis (McMaster, STATS 4T06). Bernoulli (mixture) and
+Poisson (promotion-time) cure rate models with Generalized Gamma lifetimes and
+one covariate `x`.
 
-## Background
+## Where the project is right now
 
-Both models share the same Generalized Gamma cause-specific lifetime with
-parameters `q` (shape, real), `sigma > 0` (scale), and `lambda > 0` (rate).
+Only the model definitions and a single left-truncated lifetime generator.
+Nothing beyond that is implemented yet — no likelihood, no estimator (SEM or
+otherwise), no simulation study, no plots. Future stages will be added as the
+paper progresses.
 
-**Bernoulli mixture model.** Each subject is cured with probability `p0`;
-otherwise one cause has a Generalized Gamma lifetime.
+`R/models.R` is the only runnable file. It contains:
 
-> S_pop(y) = p0 + (1 - p0) · S0(y)
+- `gg_surv`, `gg_cdf`, `gg_pdf` — Generalized Gamma in the Balakrishnan & Pal
+  (2015) parameterization (`q > 0`, `sigma > 0`, `lambda > 0`).
+- `eta`, `cure_rate` — link and cure fraction for either model.
+- `Sp`, `fp` — population survival and density for either model.
+- `F_trunc`, `gen_lifetime` — one left-truncated lifetime for a subject
+  entering at time `t`. `Inf` means cured.
 
-**Poisson promotion-time model.** The number of competing causes is
-`M ~ Poisson(theta)`. A subject is cured when M = 0, so the cure fraction is
-`exp(-theta)`. The event time is the minimum of the M cause-specific lifetimes.
+Parameter vector: `theta = c(b0, b1, q, sigma, lambda)`.
+Model argument: `"bernoulli"` or `"poisson"`.
 
-> S_pop(y) = exp(−theta · (1 − S0(y)))
+The Poisson link is currently `exp(b0 + b1 * x)` with a `TODO` to confirm with
+the supervisor.
+
+## Reproducing the environment
+
+The project uses `renv` to pin exact package versions in `renv.lock`. Packages
+are not needed by `R/models.R` itself (base R only) but are kept for later
+validation, diagnostics, and plotting work:
+
+- `flexsurv` — reference Generalized Gamma implementation for cross-checks.
+- `survival` — Kaplan-Meier and standard survival tooling.
+- `numDeriv` — numerical gradients and Hessians.
+- `coda` — MCMC diagnostics (if the estimator path needs them).
+- `ggplot2` — plots.
+
+On a new machine, from the project root:
+
+```r
+Rscript install.R
+```
+
+This restores every package at the version recorded in `renv.lock`.
+
+## Usage
+
+Open the project in VS Code (the R terminal starts automatically via
+`.Rprofile`), then from the project root:
+
+```r
+source("R/models.R")
+
+theta <- c(b0 = -0.5, b1 = 0.3, q = 1, sigma = 0.8, lambda = 0.5)
+
+Sp(1, x = 0, theta, model = "bernoulli")
+Sp(1, x = 0, theta, model = "poisson")
+
+set.seed(1)
+gen_lifetime(t = 0.1, x = 0, theta = theta, model = "bernoulli")
+```
 
 ## Repository layout
 
 ```
-R/
-  gen_gamma.R         Generalized Gamma density, survival, and sampler
-  cure_model.R        Population survival/density and observed-data log-likelihood
-  sem_algorithm.R     SEM S-step: posterior draw of latent cure status / cause counts
-simulations/
-  run_simulation.R    Reproducible right-censored dataset generation
-tests/
-  test_simulation.R   Correctness checks (run from the project root)
-outputs/              Generated RDS files (git-ignored)
-data/                 External datasets (git-ignored)
-analysis/             Analysis scripts (git-ignored)
-```
-
-## Quick start
-
-Open the project folder in VS Code (an R terminal opens automatically), then from the project root:
-
-```r
-source("simulations/run_simulation.R")
-
-bernoulli <- simulate_cure_data(
-  n = 200, model = "bernoulli",
-  cure_prob = 0.30, q = 1, sigma = 0.8, lambda = 0.5,
-  censoring_rate = 0.3, seed = 1
-)
-
-poisson <- simulate_cure_data(
-  n = 200, model = "poisson",
-  theta = 1, q = 1, sigma = 0.8, lambda = 0.5,
-  censoring_rate = 0.3, seed = 2
-)
-```
-
-Each result is a data frame with `y` (observed follow-up time) and `delta`
-(1 = event, 0 = censored). Pass `keep_latent = TRUE` to also return the
-latent cure status, cause counts, and true event/censoring times.
-
-## SEM S-step
-
-The stochastic E-step draws the latent variables from their posterior given
-current parameters. For the Bernoulli model it returns a logical vector
-`cured`; for the Poisson model it returns a non-negative integer vector
-`causes`.
-
-```r
-source("R/sem_algorithm.R")
-
-params_bern <- list(cure_prob = 0.3, q = 1, sigma = 0.8, lambda = 0.5)
-draw <- sem_s_step(bernoulli, params_bern, model = "bernoulli")
-draw$cured  # logical vector, length n
-
-params_pois <- list(theta = 1, q = 1, sigma = 0.8, lambda = 0.5)
-draw <- sem_s_step(poisson, params_pois, model = "poisson")
-draw$causes  # integer vector, length n
-```
-
-## Observed-data log-likelihood
-
-```r
-source("R/cure_model.R")
-
-loglik_cure(params_bern, bernoulli, model = "bernoulli")
-loglik_cure(params_pois, poisson,   model = "poisson")
-```
-
-## Running tests
-
-```r
-source("tests/test_simulation.R")
-```
-
-## Dependencies
-
-The simulation, likelihood, and S-step use base R only. The packages listed in
-`DESCRIPTION` (`flexsurv`, `coda`, `numDeriv`, `ggplot2`, `survival`) are for
-later validation and analysis. Install them with:
-
-```r
-source("install.R")
+R/models.R             Model definitions and one left-truncated lifetime draw
+DESCRIPTION            Package metadata (project is managed as an R package)
+renv/, renv.lock       Pinned package environment
+install.R              One-shot environment restore
+.Rprofile, .Renviron   renv activation
+analysis/              Analysis scripts (future, git-ignored contents)
+data/                  External datasets (future, git-ignored contents)
+outputs/               Generated figures and tables (future, git-ignored)
+simulations/           Simulation scripts (future)
+tests/                 Correctness checks (future)
 ```
 
 ## References
 
+- Balakrishnan, N., & Pal, S. (2015). Likelihood estimation for the
+  generalized gamma distribution under different censoring schemes.
+  *Computational Statistics*, 30, 151–189.
 - Davies, K., Pal, S., & Siddiqua, P. (2021). Stochastic EM algorithm for
   generalized exponential cure rate model and an empirical study.
   *Journal of Applied Statistics*, 48(12), 2224–2238.
-- Davies, K., Pal, S., & Siddiqua, P. (2019). Cure rate model with the
-  generalized exponential distribution. *Statistics in Medicine*.
-- Balakrishnan, N., & Pal, S. (2012). EM algorithm-based likelihood estimation
-  for some cure rate models. *Journal of Statistical Theory and Practice*, 6(4).
-- Rodrigues, J., et al. (2009). On the unification of long-term survival models.
-  *Statistics & Probability Letters*, 79(6), 753–759.
+- Rodrigues, J., et al. (2009). On the unification of long-term survival
+  models. *Statistics & Probability Letters*, 79(6), 753–759.
