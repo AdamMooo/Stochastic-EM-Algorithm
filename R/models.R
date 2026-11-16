@@ -14,7 +14,6 @@ gg_pdf <- function(y, q, sigma, lambda) {
 }
 
 # Bernoulli: eta = P(susceptible), p0 = 1 - eta.  Poisson: eta = mean of M, p0 = exp(-eta).
-# TODO confirm Poisson link with supervisor (alternative: log(1 + exp(b0 + b1 * x))).
 eta <- function(x, theta, model) {
   lp <- theta[1] + theta[2] * x
   if (model == "bernoulli") plogis(lp) else exp(lp)
