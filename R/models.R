@@ -1,16 +1,25 @@
 # Cure rate models with generalized gamma lifetimes and one covariate x.
 # theta = c(b0, b1, q, sigma, lambda); model = "bernoulli" or "poisson".
-# GG parameterization: Balakrishnan & Pal (2015), Comput Stat 30, eqs. (9)-(10), q > 0 only.
+# GG parameterization: Balakrishnan & Pal (2015), Comput Stat 30, eqs. (9)-(10).
+# q > 0: gamma transform;  q = 0: lognormal limit.  Paper eqs. (5)-(6).
 
 gg_surv <- function(y, q, sigma, lambda) {
-  pgamma(q^-2 * (lambda * y)^(q / sigma), shape = q^-2, lower.tail = FALSE)
+  if (q == 0) {
+    pnorm(log(lambda * y) / sigma, lower.tail = FALSE)
+  } else {
+    pgamma(q^-2 * (lambda * y)^(q / sigma), shape = q^-2, lower.tail = FALSE)
+  }
 }
 
 gg_cdf <- function(y, q, sigma, lambda) 1 - gg_surv(y, q, sigma, lambda)
 
 gg_pdf <- function(y, q, sigma, lambda) {
-  z <- q^-2 * (lambda * y)^(q / sigma)
-  dgamma(z, shape = q^-2) * z * q / (sigma * y)
+  if (q == 0) {
+    dnorm(log(lambda * y) / sigma) / (sigma * y)
+  } else {
+    z <- q^-2 * (lambda * y)^(q / sigma)
+    dgamma(z, shape = q^-2) * z * q / (sigma * y)
+  }
 }
 
 # Bernoulli: eta = P(susceptible), p0 = 1 - eta.  Poisson: eta = mean of M, p0 = exp(-eta).
