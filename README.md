@@ -44,7 +44,9 @@ On a new machine, from the project root:
 Rscript install.R
 ```
 
-This restores every package at the version recorded in `renv.lock`.
+This restores every package at the version recorded in `renv.lock`. It also
+installs `jsonlite` and `languageserver` into the user R library, because the
+VS Code R extension starts helper R processes that do not load renv.
 
 ## Usage
 
