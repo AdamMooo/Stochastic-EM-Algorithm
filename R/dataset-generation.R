@@ -2,7 +2,7 @@
 # One group, no covariates. Generates Y_i and delta_i.
 source("R/models.R")
 
-# --- Direct GG random sampling via Stacy gamma-transform ---
+# --- Direct GG random sampling via gamma-transform ---
 rgg <- function(n, q, sigma, lambda) {
   if (q == 0) {
     exp(sigma * rnorm(n)) / lambda # lognormal limit
@@ -49,8 +49,10 @@ gen_data <- function(n, p0, q, sigma, lambda, gamma, seed = NULL) {
 
   # Save to data/ folder
   dir.create("data", showWarnings = FALSE)
-  base <- sprintf("data/bernoulli_n%d_p0%.2f_q%.2f_seed%s",
-                  n, p0, q, ifelse(is.null(seed), "none", seed))
+  base <- sprintf(
+    "data/bernoulli_n%d_p0%.2f_q%.2f_seed%s",
+    n, p0, q, ifelse(is.null(seed), "none", seed)
+  )
   saveRDS(dat, paste0(base, ".rds"))
   write.csv(dat, paste0(base, ".csv"), row.names = FALSE)
   cat("Saved:", paste0(base, ".rds"), "\n")
@@ -58,3 +60,12 @@ gen_data <- function(n, p0, q, sigma, lambda, gamma, seed = NULL) {
 
   dat
 }
+
+# --- Run: generate the Bernoulli dataset from paper §5 ---
+# Parameters: n=250, p0=0.30 (cure rate), q=0.50, sigma=1, lambda=1
+# Censoring target: 50% overall censoring rate
+# Seed: 42 (for reproducibility)
+gamma_hat <- solve_gamma(target_cens = 0.50, p0 = 0.30,
+                         q = 0.50, sigma = 1, lambda = 1)
+dat <- gen_data(n = 250, p0 = 0.30, q = 0.50, sigma = 1, lambda = 1,
+                gamma = gamma_hat, seed = 42)
