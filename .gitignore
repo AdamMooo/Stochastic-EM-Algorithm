@@ -21,6 +21,9 @@ outputs/*.pdf
 outputs/*.png
 !outputs/.gitkeep
 
+# Shareable zip built by make-share.sh (rebuilt on every commit)
+Stats 4T06.zip
+
 # OS
 .DS_Store
 Thumbs.db
