@@ -21,6 +21,9 @@ outputs/*.pdf
 outputs/*.png
 !outputs/.gitkeep
 
+# Large test datasets (Part B, n=50,000) — not needed for sharing
+data/*n50000*
+
 # Shareable zip built by make-share.sh (rebuilt on every commit)
 Stats 4T06.zip
 
